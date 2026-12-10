@@ -1,0 +1,69 @@
+%% Fault tree for Phase 6 Q7.2. Request: POST /tickets/{id}/reports/early_warning/submission.
+%% N = 1 s (REQ-17, AC-18). Gates are the small labeled nodes; FM-xx refers to the FMEA in Q7.1.
+flowchart TB
+  top["<b>TOP EVENT</b><br/>The system cannot produce a successful response<br/>to the early-warning submission within 1 s"]
+  g0{{"OR"}}
+  top --- g0
+
+  e1["<b>1. Request never reaches the app</b>"]
+  e2["<b>2. App receives it, but no worker<br/>starts it within 1 s</b>"]
+  e3["<b>3. App can't complete it in time</b>"]
+  e4["<b>4. App answers in time, but with a 5xx</b><br/>unhandled exception from 3a to 3c"]
+  g0 --- e1 & e2 & e3 & e4
+
+  g1{{"OR"}}
+  e1 --- g1
+  b1a(["1a. Google front end or Cloud Run<br/>regional outage"])
+  b1b(["1b. Service paused by a billing control<br/>(FM-05)"])
+  b1c(["1c. Client's TLS connection fails or times out<br/>(seen once, Nov 22, laptop)"])
+  g1 --- b1a & b1b & b1c
+
+  g2{{"OR"}}
+  e2 --- g2
+  e2a["2a. Cold start (FM-02)"]
+  e2b["2b. Both gunicorn workers busy (FM-03)"]
+  b2c(["2c. Instance stopped mid-request for<br/>exceeding 512 MiB (FM-04)"])
+  g2 --- e2a & e2b & b2c
+
+  g2a{{"AND"}}
+  e2a --- g2a
+  b2a1(["Instance scaled to zero<br/>(min instances 0)"])
+  b2a2(["Request is the first<br/>after an idle period"])
+  g2a --- b2a1 & b2a2
+
+  g2b{{"AND"}}
+  e2b --- g2b
+  b2b1(["A deployed-tester run holds<br/>one worker (up to 28 min)"])
+  b2b2(["Another slow request holds<br/>the second worker"])
+  g2b --- b2b1 & b2b2
+
+  g3{{"OR"}}
+  e3 --- g3
+  e3a["3a. Database unavailable (FM-01)"]
+  e3b["3b. Database slow"]
+  b3c(["3c. Defect in the release (FM-07)"])
+  b3d(["3d. Ticket deleted by a test reset,<br/>so the answer is 404 (FM-06)"])
+  g3 --- e3a & e3b & b3c & b3d
+
+  g3a{{"OR"}}
+  e3a --- g3a
+  b3a1(["Neon outage"])
+  b3a2(["Credentials or network failure"])
+  b3a3(["Connect timeout (10 s)"])
+  b3a4(["Neon compute suspended for the month<br/>(compute-hour quota, RL-11)"])
+  g3a --- b3a1 & b3a2 & b3a3 & b3a4
+
+  g3b{{"OR"}}
+  e3b --- g3b
+  b3b1(["Neon compute waking from<br/>scale to zero (about 1.5 s)"])
+  b3b2(["Row lock wait behind another change<br/>to the same ticket"])
+  g3b --- b3b1 & b3b2
+
+  classDef gate fill:#fff3cd,stroke:#8a6d3b,color:#000;
+  classDef basic fill:#e8f4ff,stroke:#2b6cb0,color:#000;
+  classDef event fill:#ffffff,stroke:#333,color:#000;
+  classDef topev fill:#fde2e2,stroke:#9b2c2c,color:#000;
+  class g0,g1,g2,g2a,g2b,g3,g3a,g3b gate;
+  class b1a,b1b,b1c,b2c,b2a1,b2a2,b2b1,b2b2,b3c,b3d,b3a1,b3a2,b3a3,b3a4,b3b1,b3b2 basic;
+  class e1,e2,e3,e4,e2a,e2b,e3a,e3b event;
+  class top topev;
