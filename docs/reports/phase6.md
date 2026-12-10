@@ -686,7 +686,7 @@ Proposed or untested controls: readiness check (FM-01), token expiry and rate li
 
 [11] Google Cloud. "About instance autoscaling in Cloud Run services." https://docs.cloud.google.com/run/docs/about-instance-autoscaling. Accessed: 2026-12-10.
 
-[12] Neon. "Neon plans." https://neon.com/docs/plans. Accessed: 2026-12-10.
+[12] Neon. "Neon plans." https://neon.com/docs/introduction/plans. Accessed: 2026-12-10.
 
 [13] Google Cloud. "Container runtime contract (Cloud Run)." https://docs.cloud.google.com/run/docs/container-contract. Accessed: 2026-12-10.
 
