@@ -211,11 +211,38 @@ without server errors.
 A `200` from `GET /health` means Django loaded. It does not check the Neon database or
 migration state.
 
+## Health and metrics
+
+Where to look, in one place. Times in Google Cloud are UTC.
+
+**What clients see (customer-facing):**
+
+| Signal | Where | What it tells you |
+|---|---|---|
+| `GET /health` | `curl -fsS "https://$PROD_HOST/health"` | The container is up and Django loaded. It does **not** check Neon. |
+| Authenticated `GET /tickets` | `curl` with a token | The full path works, database included. Use this as the real health check. |
+| Request count by status class | Cloud Run → service → Metrics (`run.googleapis.com/request_count`, grouped by `response_code_class`) | How many 2xx, 4xx and 5xx clients got. A rise in 5xx means a server failure. |
+| Request latency | Cloud Run → service → Metrics (`run.googleapis.com/request_latencies`, p50/p95/p99) | What clients waited. REQ-17's target is p95 ≤ 1 s with warm instances. |
+| 5xx alert | Email from Cloud Monitoring ("Team 17: server errors on SERVICE") | Any 5xx in a 5-minute window. Closes after 30 minutes without one. |
+
+**What explains it (internal):**
+
+| Signal | Where | What it tells you |
+|---|---|---|
+| Access log | Cloud Logging, the service's stdout (see "Read logs") | Every request with the client whose token matched, method, path, status and size. Never the token or body. |
+| Application errors | Cloud Logging, `severity>=ERROR` | Stack traces for 5xx, without request data. |
+| Instance count, CPU and memory use | Cloud Run → service → Metrics (`container/instance_count`, `container/cpu/utilizations`, `container/memory/utilizations`) | Cold starts (instances going 0 → 1) and how close the instance is to its 1 vCPU and 512 MiB limits. |
+| Migration runs | `gcloud run jobs executions list --job team17-ENV-migrate --region us-central1` | Whether the last deploy's migrations succeeded. |
+| Deploy and smoke test | GitHub Actions run for the deploy | Whether the release, migrations and `/health` check passed. |
+| Neon compute and storage | Neon console → project → Monitoring and Billing | Whether the compute is suspended, and usage against the plan's limits. |
+| Spend | Cloud Billing → Reports and Budgets | Spend against the budgets (see "Lift the spend cap"). |
+
 ## Lift the spend cap
 
-The repository records a $10 Cloud Run cap but does not capture its live configuration.
-Quincy must confirm the budget type, scope, amount, period and enforcement status in
-Cloud Billing before recovery. An alerts-only budget does not cap usage.
+Cloud Run has a spend cap budget of $10 per month (confirmed by Quincy, 2026-12-10), plus a
+$1 budget that only sends an alert. When the cap is enforced, new Cloud Run usage pauses for
+the rest of the month. Neon isn't covered; its Free plan has its own monthly limits (see
+`docs/platform.md`, "Cost controls").
 
 Google's built-in spend-cap budgets automatically reset at the next budget period;
 manual lifting resumes usage earlier and removes enforcement for the rest of that

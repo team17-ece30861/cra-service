@@ -1,4 +1,4 @@
-# Models as delivered (Phase 4)
+# Models as delivered (Phase 5)
 
 Phase 5's [model-coverage mapping](../model-coverage.md) versions the design
 requirements derived from these models, the architecture and milestone targets.
@@ -14,6 +14,13 @@ render (mermaid-cli 11.4.2), checked by eye for overlaps and against the code fo
 Everything drawn exists in the delivered system (the Phase 3 versions drew Phase 4 parts
 dashed). Every diagram has a legend. An independent AI session (one that didn't draw them)
 checked all three against the code on 2026-11-01; its findings were fixed before merge.
+
+Added in Phase 6 (analysis models for the final report; no behavior changed):
+
+| Model | What it shows | Files |
+|---|---|---|
+| Fault tree (Phase 6 Q7.2) | How the early-warning submission can fail to return a successful response within 1 s (REQ-17), with AND/OR gates; `FM-xx` labels match the FMEA in the Phase 6 report. | `fault-tree.*` |
+| Data-flow diagram (Phase 6 Q9.1) | External entities, processes, data stores and flows of the deployed system, with trust boundaries TB-1 to TB-4 (dashed boxes), for the threat model. | `data-flow.*` |
 
 | Model | Changed in Phase 5 | What changed and why | Files |
 |---|---|---|---|

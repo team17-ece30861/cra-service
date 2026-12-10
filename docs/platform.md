@@ -364,10 +364,11 @@ project (billed separately by Neon). Then check Billing → Reports for anything
 |---|---|
 | **Max 1 instance** | `--max-instances 1` on both services, so Cloud Run never scales out. |
 | **Scale to zero** | `--min-instances 0` and `--cpu-throttling`: no instance runs while idle, and CPU is billed only while a request is in flight. |
-| **Recorded $10 Cloud Run spend cap** | Live budget type, scope, period and enforcement need Quincy's confirmation. Built-in spend-cap budgets reset next period; alerts-only budgets do not stop usage. See the [operations recovery procedure](operations.md#lift-the-spend-cap). |
+| **$10 Cloud Run spend cap** | A Cloud Billing spend cap budget of $10 per month on Cloud Run (confirmed by Quincy, 2026-12-10). Once enforced, new Cloud Run usage pauses for the rest of the month (requests already running finish); it lifts on the 1st or by hand, and enforcement isn't instant, so a small overage is billed. It doesn't cover Secret Manager, Artifact Registry or Neon. See the [operations recovery procedure](operations.md#lift-the-spend-cap). |
 | **$1 alert budget** | A budget alert fires at $1 of spend, long before the cap. |
 | **5xx email alert** | Cloud Monitoring policies "Team 17: server errors on team17-prod" and "... on team17-dev" email the platform owner when a service returns any 5xx in a 5-minute window (`run.googleapis.com/request_count`, `response_code_class="5xx"`); the incident closes after 30 minutes without server errors. Created and updated by `scripts/create_5xx_alert.sh EMAIL` (PR #118); rerunning it updates the policies in place. Read the error in Cloud Logging with `severity>=ERROR` for that service. |
 | **Image cleanup** | Artifact Registry policy (`deploy/cleanup.json`): keep the 2 newest images per environment, delete the rest once they're 7 days old. See [Container images](#container-images). |
+| **Neon Free plan** | Each environment's Neon project is on the Free plan (confirmed by Quincy, 2026-12-10): 1 GB of storage, 100 CU-hours and 5 GB of egress per project per month, and the compute suspends after 5 minutes idle (can't be turned off). Running out of CU-hours or egress suspends the database until next month. |
 | **Neon stays asleep** | `GET /health` and the deploy smoke test never touch the database, so health checks don't keep Neon's compute running. |
 
 ## Known limitations

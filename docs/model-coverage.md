@@ -202,6 +202,13 @@ is delivered or tested**. Owners below are verification/follow-up responsibiliti
 not authorship attribution. Existing feature ownership and review rules still
 apply. Missing checks remain missing even though an identifier has a row.
 
+**Status note (2026-12-10):** the "evidence state" column below and the acceptance-criterion table
+after it record the state on 2026-11-19, before the Phase 5 runs. Since then the AC-07 HTTP
+cases, AC-13 (generated malformed requests), the clock-release check, AC-18 (performance) and
+AC-19 (restart demo) were delivered and run against the evaluation deployment at `c875f14`; see
+[system.md](system.md#validation) ("Recorded runs"). No scenario binding changed, so the
+remote-suite measure stays 20 of 44.
+
 | Pod requirement | Design rows | Verification / follow-up owner | Evidence state and remaining gap |
 |---|---|---|---|
 | REQ-01 | A-01, I-01 | Richard tests; Ann API follow-up | Existing happy-path/intake rejection candidates; strengthen rejected-input preservation and run again. |

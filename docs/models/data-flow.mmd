@@ -1,0 +1,60 @@
+%% Data-flow diagram for Phase 6 Q9.1, with trust boundaries (dashed boxes).
+%% Release c875f14 on Orbit. TB = trust boundary: TB-1 internet to Google Cloud, TB-2 Cloud Run to Neon over the internet (TLS), TB-3 app to Secret Manager (Google IAM), TB-4 GitHub to Google Cloud (Workload Identity Federation).
+flowchart LR
+  subgraph internet["Internet (untrusted)"]
+    client["<b>API client</b><br/>Team 21, course staff,<br/>our scripts (bearer token)"]
+    browser["<b>Console user's browser</b><br/>(Django account)"]
+    t21["<b>Team 21's service</b><br/>(tester target)"]
+  end
+
+  subgraph github["GitHub (TB-4)"]
+    gha["<b>GitHub Actions</b><br/>CI, deploys"]
+  end
+
+  subgraph gcp["Google Cloud (TB-1)"]
+    gfe["<b>Google front end</b><br/>HTTPS termination,<br/>HTTP redirected"]
+    subgraph run["Cloud Run service team17-prod (one instance)"]
+      mw["<b>Middleware</b><br/>token check, X-Actor,<br/>64 KB limit, errors"]
+      api["<b>Ticket routes + domain rules</b><br/>core/tickets.py, core/domain/"]
+      ctl["<b>Test controls</b><br/>/test/reset, /test/clock,<br/>/test/setup, /test/report"]
+      con["<b>Console</b><br/>/console/, session sign-in"]
+      tst["<b>Deployed tester</b><br/>/tester/*, pytest subprocess"]
+    end
+    mig["<b>Migrate job</b>"]
+    sm[("<b>Secret Manager</b><br/>API tokens, DB URL,<br/>Django secret key")]
+    log[("<b>Cloud Logging</b><br/>access log (client name,<br/>never token or body)")]
+  end
+
+  subgraph neon["Neon (TB-2, TLS)"]
+    db[("<b>PostgreSQL</b><br/>tickets, audit entries,<br/>recorded reports, sessions,<br/>console accounts")]
+  end
+
+  client -- "HTTPS request + token,<br/>ticket JSON (may hold reporter details)" --> gfe
+  browser -- "HTTPS, session cookie + CSRF token" --> gfe
+  gfe -- "request" --> mw
+  mw -- "authorized API call" --> api
+  mw -- "authorized test call" --> ctl
+  gfe -- "/console/ (no API token)" --> con
+  con -- "in-process,<br/>X-Actor = user" --> api
+  mw -- "authorized /tester/* call" --> tst
+  tst -- "HTTPS + that target's token only<br/>(allowlisted hosts)" --> t21
+  tst -- "HTTPS (when testing itself)" --> gfe
+  api -- "SQL over TLS (pooled)" --> db
+  ctl -- "reset deletes tickets, reports, audit" --> db
+  con -- "sessions, sign-in failures" --> db
+  api -. "response: reporter details only<br/>on GET /tickets/{id}" .-> client
+  sm -- "secrets as env vars at instance start<br/>(TB-3: Google IAM)" --> run
+  sm -- "DB URL" --> mig
+  mig -- "migrations over TLS" --> db
+  run -- "access and error logs" --> log
+  gha -- "image + deploy via Workload<br/>Identity Federation (no stored key)" --> run
+  gha -- "run migrations" --> mig
+
+  classDef store fill:#e8f4ff,stroke:#2b6cb0,color:#000;
+  classDef ext fill:#f2f2f2,stroke:#555,color:#000;
+  class sm,log,db store;
+  class client,browser,t21,gha ext;
+  style internet stroke-dasharray: 6 4
+  style github stroke-dasharray: 6 4
+  style gcp stroke-dasharray: 6 4
+  style neon stroke-dasharray: 6 4
