@@ -209,7 +209,13 @@ How to deploy is in `platform.md` ("How deploys work") and `operations.md` ("Dep
 
 `GET /tickets/{id}/audit` (getAuditLog) → REQ-11 → `core/tickets.py`, `core/models.py` (`AuditEntry`)
 
-`POST /test/reset`, `GET`/`PUT`/`DELETE /test/clock` → REQ-16 → `core/controls.py`, `core/clock.py`, `core/models.py` (`FixedClock`)
+`POST /test/reset` (resetService) → REQ-16 → `core/controls.py` (`reset_service`, which empties every table in the `core` app in one transaction, except the fixed clock and the test sessions)
+
+`GET /test/clock` (getClock) → REQ-16 → `core/controls.py` (`get_clock`), `core/clock.py` (`now`)
+
+`PUT /test/clock` (setClock) → REQ-16 → `core/controls.py` (`set_clock`), `core/clock.py` (`fix`), `core/models.py` (`FixedClock`)
+
+`DELETE /test/clock` (releaseClock) → REQ-16 → `core/controls.py` (`release_clock`), `core/clock.py` (`release`), `core/models.py` (`FixedClock`)
 
 `GET /health` → none (public health check) → `cra_service/api.py`
 
