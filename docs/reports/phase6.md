@@ -680,13 +680,13 @@ Proposed or untested controls: readiness check (FM-01), token expiry and rate li
 
 [8] Google Cloud. "Secret Manager documentation." https://docs.cloud.google.com/secret-manager/docs. Accessed: 2026-11-22.
 
-[9] Neon. "Neon documentation." https://neon.com/docs/introduction. Accessed: 2026-11-22.
+[9] Neon. "Neon documentation." https://neon.com/docs. Accessed: 2026-11-22.
 
 [10] ECE 30861 course staff. "Cross-team Testing Interface" (student-facing specification of the tester and system test endpoints and the suite report format). Distributed to teams October 18, 2026, with the own-system model coverage update in November 2026. Course materials. Accessed: 2026-12-10.
 
 [11] Google Cloud. "About instance autoscaling in Cloud Run services." https://docs.cloud.google.com/run/docs/about-instance-autoscaling. Accessed: 2026-12-10.
 
-[12] Neon. "Neon plans." https://neon.com/docs/introduction/plans. Accessed: 2026-12-10.
+[12] Neon. "Neon plans." https://neon.com/docs/plans. Accessed: 2026-12-10.
 
 [13] Google Cloud. "Container runtime contract (Cloud Run)." https://docs.cloud.google.com/run/docs/container-contract. Accessed: 2026-12-10.
 
